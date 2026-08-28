@@ -16,4 +16,4 @@ carthage build \
   --configuration Release
 
 test -d Carthage/Build/PlayTools.xcframework
-
+xattr -cr Carthage/Build/PlayTools.xcframework
