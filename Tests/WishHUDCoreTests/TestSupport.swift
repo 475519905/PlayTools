@@ -118,3 +118,126 @@ func fixtureResponsesContaining(id: String) -> [StubHTTPResponse] {
     ]
 }
 
+actor StateRecorder {
+    private var states: [WishHUDState] = []
+
+    func append(_ state: WishHUDState) {
+        states.append(state)
+    }
+
+    func lastState() -> WishHUDState? {
+        states.last
+    }
+}
+
+actor InMemoryWishStore: WishHistoryStoring {
+    private var archive: WishArchive
+    private var recoveryWarning: Bool
+
+    init(archive: WishArchive, recoveryWarning: Bool = false) {
+        self.archive = archive
+        self.recoveryWarning = recoveryWarning
+    }
+
+    func load() -> WishArchive { archive }
+
+    func snapshot() -> WishArchive { archive }
+
+    func merge(records: [WishRecord], region: String) {
+        guard let uid = records.first?.uid else { return }
+        let existing = archive.accounts[uid]?.records ?? []
+        archive.accounts[uid] = WishAccountArchive(
+            uid: uid,
+            region: region,
+            records: WishHistoryMerger.merge(existing: existing, incoming: records)
+        )
+        archive.activeUID = uid
+    }
+
+    func consumeRecoveryWarning() -> Bool {
+        defer { recoveryWarning = false }
+        return recoveryWarning
+    }
+}
+
+struct StubAuthLocator: WishAuthLocating, @unchecked Sendable {
+    var error: Error?
+
+    init(error: Error? = nil) {
+        self.error = error
+    }
+
+    func locate() async throws -> WishAuth {
+        if let error { throw error }
+        return fixtureAuth()
+    }
+}
+
+actor StubWishAPI: WishSyncing {
+    private let batch: WishSyncBatch
+    private let error: Error?
+
+    init(batch: WishSyncBatch = WishSyncBatch(records: [], region: "cn_gf01"), error: Error? = nil) {
+        self.batch = batch
+        self.error = error
+    }
+
+    func fetch(auth: WishAuth, existingIDs: Set<String>) throws -> WishSyncBatch {
+        if let error { throw error }
+        return batch
+    }
+}
+
+actor SuspendedWishAPI: WishSyncing {
+    private(set) var totalCalls = 0
+    private(set) var maximumConcurrentCalls = 0
+    private var activeCalls = 0
+    private var firstContinuation: CheckedContinuation<Void, Never>?
+    private var startedContinuation: CheckedContinuation<Void, Never>?
+
+    func fetch(auth: WishAuth, existingIDs: Set<String>) async -> WishSyncBatch {
+        totalCalls += 1
+        activeCalls += 1
+        maximumConcurrentCalls = max(maximumConcurrentCalls, activeCalls)
+        if totalCalls == 1 {
+            startedContinuation?.resume()
+            startedContinuation = nil
+            await withCheckedContinuation { firstContinuation = $0 }
+        }
+        activeCalls -= 1
+        return WishSyncBatch(records: [], region: auth.region)
+    }
+
+    func waitUntilFirstCallStarts() async {
+        if totalCalls > 0 { return }
+        await withCheckedContinuation { startedContinuation = $0 }
+    }
+
+    func releaseFirst() {
+        firstContinuation?.resume()
+        firstContinuation = nil
+    }
+}
+
+func archiveWithCounts(character: Int, weapon: Int) -> WishArchive {
+    var records: [WishRecord] = []
+    for index in 0..<character {
+        records.append(.fixture(id: "\(1_000 - index)", rank: 3))
+    }
+    records.append(.fixture(id: "\(1_000 - character)", rank: 5))
+    for index in 0..<weapon {
+        records.append(.fixture(id: "\(500 - index)", rank: 3, pool: .weapon))
+    }
+    records.append(.fixture(id: "\(500 - weapon)", rank: 5, pool: .weapon))
+    let account = WishAccountArchive(uid: "100000001", region: "cn_gf01", records: records)
+    return WishArchive(activeUID: account.uid, accounts: [account.uid: account])
+}
+
+func makeService(api: any WishSyncing) -> WishRefreshService {
+    WishRefreshService(
+        authLocator: StubAuthLocator(),
+        api: api,
+        store: InMemoryWishStore(archive: WishArchive()),
+        publish: { _ in }
+    )
+}
