@@ -36,4 +36,3 @@ public enum WishAuthError: Error, Equatable, LocalizedError {
         }
     }
 }
-

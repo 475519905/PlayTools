@@ -70,4 +70,3 @@ final class WishRefreshServiceTests: XCTestCase {
         XCTAssertEqual(state?.status, .failed("本地记录已重置"))
     }
 }
-

@@ -25,4 +25,3 @@ final class WishHistoryMergerTests: XCTestCase {
         XCTAssertEqual(account.records(for: .limitedCharacter).map(\.id), ["10"])
     }
 }
-

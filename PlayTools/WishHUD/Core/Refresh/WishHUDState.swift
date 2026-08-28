@@ -58,4 +58,3 @@ public struct ClosureWishAuthLocator: WishAuthLocating {
 
 extension WishAPIClient: WishSyncing {}
 extension WishHistoryStore: WishHistoryStoring {}
-

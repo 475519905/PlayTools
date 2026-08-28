@@ -90,7 +90,9 @@ func apiResponse(
         "message": retcode == 0 ? "OK" : "authkey timeout",
         "data": ["list": list, "region": "cn_gf01"]
     ]
-    let data = try! JSONSerialization.data(withJSONObject: object)
+    guard let data = try? JSONSerialization.data(withJSONObject: object) else {
+        preconditionFailure("The API fixture must be valid JSON")
+    }
     let response = HTTPURLResponse(
         url: WishAuth.endpoint,
         statusCode: statusCode,

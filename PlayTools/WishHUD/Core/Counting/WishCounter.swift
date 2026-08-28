@@ -13,4 +13,3 @@ public enum WishCounter {
         return .lowerBound(count)
     }
 }
-

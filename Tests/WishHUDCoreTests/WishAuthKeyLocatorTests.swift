@@ -64,4 +64,3 @@ private func validWishURL(authKey: String) -> String {
     "https://webstatic.mihoyo.com/gacha/index.html" +
         "?authkey=\(authKey)&region=cn_gf01&lang=zh-cn&game_biz=hk4e_cn"
 }
-

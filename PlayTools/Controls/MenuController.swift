@@ -113,6 +113,20 @@ extension UIApplication {
             ModeAutomaton.onCmdK()
         }
     }
+
+    @objc
+    func toggleWishHUD(_ sender: AnyObject) {
+        Task { @MainActor in
+            WishHUDCoordinator.shared.toggleVisibility()
+        }
+    }
+
+    @objc
+    func refreshWishHUD(_ sender: AnyObject) {
+        Task { @MainActor in
+            WishHUDCoordinator.shared.requestRefresh()
+        }
+    }
 }
 
 extension UIViewController {
@@ -198,6 +212,9 @@ class MenuController {
             builder.insertSibling(MenuController.debuggingMenu(), afterMenu: .view)
         }
         builder.insertSibling(MenuController.keymappingMenu(), afterMenu: .view)
+        if Bundle.main.bundleIdentifier == "com.miHoYo.Yuanshen" {
+            builder.insertSibling(MenuController.wishHUDMenu(), afterMenu: .view)
+        }
     }
 
     static func debuggingMenu() -> UIMenu {
@@ -285,6 +302,30 @@ class MenuController {
                       options: [],
                       children: [arrowKeysGroup])
     }
+
+    class func wishHUDMenu() -> UIMenu {
+        let toggle = UIKeyCommand(
+            title: "显示/隐藏抽数 HUD",
+            image: UIImage(systemName: "rectangle.topthird.inset.filled"),
+            action: #selector(UIApplication.toggleWishHUD(_:)),
+            input: "G",
+            modifierFlags: [.command, .shift]
+        )
+        let refresh = UIKeyCommand(
+            title: "刷新抽卡记录",
+            image: UIImage(systemName: "arrow.clockwise"),
+            action: #selector(UIApplication.refreshWishHUD(_:)),
+            input: "R",
+            modifierFlags: [.command, .shift]
+        )
+        return UIMenu(
+            title: "抽数 HUD",
+            image: UIImage(systemName: "sparkles"),
+            identifier: .wishHUDMenu,
+            options: [],
+            children: [toggle, refresh]
+        )
+    }
 }
 
 extension UIMenu.Identifier {
@@ -293,4 +334,5 @@ extension UIMenu.Identifier {
     static var debuggingMenu: UIMenu.Identifier { UIMenu.Identifier("io.playcover.PlayTools.menus.debug") }
     static var debuggingOptionsMenu: UIMenu.Identifier { UIMenu.Identifier("io.playcover.PlayTools.menus.debugging") }
     static var rotationOptionsMenu: UIMenu.Identifier { UIMenu.Identifier("io.playcover.PlayTools.menus.rotation") }
+    static var wishHUDMenu: UIMenu.Identifier { UIMenu.Identifier("io.playcover.PlayTools.menus.wishhud") }
 }

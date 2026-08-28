@@ -104,4 +104,3 @@ public actor WishRefreshService {
         return .failed("刷新失败")
     }
 }
-

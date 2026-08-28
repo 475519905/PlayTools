@@ -18,6 +18,7 @@ public protocol Plugin: NSObjectProtocol {
     var isMainScreenEqualToFirst: Bool { get }
     var isFullscreen: Bool { get }
     var cmdPressed: Bool { get }
+    var userHomeDirectoryPath: String { get }
 
     func hideCursor()
     func hideCursorMove()

@@ -21,10 +21,10 @@ enum PrintableASCII {
         to result: inout [String],
         minimumLength: Int
     ) {
-        if current.count >= minimumLength {
-            result.append(String(decoding: current, as: UTF8.self))
+        if current.count >= minimumLength,
+           let string = String(bytes: current, encoding: .utf8) {
+            result.append(string)
         }
         current.removeAll(keepingCapacity: true)
     }
 }
-

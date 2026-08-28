@@ -3,6 +3,7 @@ disabled_rules:
   - todo
 
 excluded:
+  - .build
   - Carthage
   - Pods
 

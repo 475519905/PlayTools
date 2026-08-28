@@ -47,4 +47,3 @@ extension WishRecord {
         return lhs.id > rhs.id
     }
 }
-

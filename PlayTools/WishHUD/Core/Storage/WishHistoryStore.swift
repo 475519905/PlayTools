@@ -136,4 +136,3 @@ public actor WishHistoryStore {
         try? fileManager.moveItem(at: url, to: target)
     }
 }
-

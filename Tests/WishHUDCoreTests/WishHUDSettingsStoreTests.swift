@@ -12,4 +12,3 @@ final class WishHUDSettingsStoreTests: XCTestCase {
         XCTAssertEqual(reloaded, WishHUDSettings(isVisible: false))
     }
 }
-

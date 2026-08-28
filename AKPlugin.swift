@@ -35,6 +35,7 @@ private func akSettingsURLForBundleIdentifier(_ bundleIdentifier: String) -> URL
         .appendingPathComponent("\(bundleIdentifier).plist")
 }
 
+// swiftlint:disable:next type_body_length
 class AKPlugin: NSObject, Plugin {
     required override init() {
         super.init()
@@ -111,6 +112,10 @@ class AKPlugin: NSObject, Plugin {
 
     var isFullscreen: Bool {
         NSApplication.shared.windows.first!.styleMask.contains(.fullScreen)
+    }
+
+    var userHomeDirectoryPath: String {
+        akCurrentUserHomeDirectoryPath()
     }
 
     var cmdPressed: Bool = false

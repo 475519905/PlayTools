@@ -7,4 +7,3 @@ public enum WishHistoryMerger {
         return recordsByID.values.sorted(by: WishRecord.newestFirst)
     }
 }
-

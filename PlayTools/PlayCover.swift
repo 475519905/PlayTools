@@ -14,6 +14,11 @@ public class PlayCover: NSObject {
     @objc static public func launch() {
         quitWhenClose()
         AKInterface.initialize()
+        if let userHome = AKInterface.shared?.userHomeDirectoryPath {
+            Task { @MainActor in
+                WishHUDCoordinator.shared.start(userHomeDirectoryPath: userHome)
+            }
+        }
         PlayScreen.shared.initialize()
         PlayInput.shared.initialize()
         DiscordIPC.shared.initialize()

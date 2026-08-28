@@ -38,4 +38,3 @@ public struct WishRecord: Codable, Equatable, Hashable, Sendable {
         self.language = language
     }
 }
-

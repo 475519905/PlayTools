@@ -59,4 +59,3 @@ public enum WishAPIError: Error, Equatable, LocalizedError {
         }
     }
 }
-
