@@ -12,6 +12,7 @@
 		21E74D26A9A4A406E44577DD /* WishAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0664E2A8C6C0EE2DBFABE84 /* WishAPIModels.swift */; };
 		2847AE48298EFC0F00B0F983 /* PlayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2847AE47298EFC0F00B0F983 /* PlayScreen.swift */; };
 		284F45B48A0FB3A8BFE060AC /* WishHUDPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD64B0CBC29D554CE564D2C /* WishHUDPresentation.swift */; };
+		33F34418B688B2F9F27DC28A /* WishHUDPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = CACA44E6958441570771DB81 /* WishHUDPaths.swift */; };
 		566E4B78B65E79D8BAD071B8 /* WishHUDCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13F4A0383570AF2E3F97379 /* WishHUDCoordinator.swift */; };
 		6E0747D29DCFC90C48ADC891 /* WishRefreshService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37B6403B86B5FFBB9A1A9631 /* WishRefreshService.swift */; };
 		6E76639B28D0FAE700DE4AF9 /* Plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E76639A28D0FAE700DE4AF9 /* Plugin.swift */; };
@@ -218,6 +219,7 @@
 		B46C02C62C634AB5007637AB /* BatteryLevel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BatteryLevel.m; sourceTree = "<group>"; };
 		B46C02C82C634C60007637AB /* BatteryLevel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BatteryLevel.h; sourceTree = "<group>"; };
 		B66E64FF2C936E9800E48FD0 /* PlayedAppleDBConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayedAppleDBConstants.swift; sourceTree = "<group>"; };
+		CACA44E6958441570771DB81 /* WishHUDPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishHUDPaths.swift; path = PlayTools/WishHUD/Core/Models/WishHUDPaths.swift; sourceTree = SOURCE_ROOT; };
 		D04B12C92EF6F3DD008FEC14 /* MediaVolume.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MediaVolume.m; sourceTree = "<group>"; };
 		D04B12CC2EF6F3F9008FEC14 /* MediaVolume.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MediaVolume.h; sourceTree = "<group>"; };
 		D0664E2A8C6C0EE2DBFABE84 /* WishAPIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishAPIModels.swift; path = PlayTools/WishHUD/Core/API/WishAPIModels.swift; sourceTree = SOURCE_ROOT; };
@@ -269,6 +271,7 @@
 				0D1F4799A2150A947C7F2368 /* WishCacheWatcher.swift */,
 				B13F4A0383570AF2E3F97379 /* WishHUDCoordinator.swift */,
 				07154617AA70D426CA7C4814 /* WishHUDView.swift */,
+				CACA44E6958441570771DB81 /* WishHUDPaths.swift */,
 			);
 			name = WishHUD;
 			path = WishHUD;
@@ -860,6 +863,7 @@
 				124B42DAA4D587FE37F4F301 /* WishCacheWatcher.swift in Sources */,
 				566E4B78B65E79D8BAD071B8 /* WishHUDCoordinator.swift in Sources */,
 				CBFD4DA7BBCE5BD1D1720ACB /* WishHUDView.swift in Sources */,
+				33F34418B688B2F9F27DC28A /* WishHUDPaths.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

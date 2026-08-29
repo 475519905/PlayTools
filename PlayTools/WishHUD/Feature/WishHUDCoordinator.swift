@@ -28,13 +28,9 @@ final class WishHUDCoordinator {
         }
         started = true
 
-        let cacheRoot = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("WebKit/NetworkCache", isDirectory: true)
-        let storeRoot = URL(fileURLWithPath: userHomeDirectoryPath, isDirectory: true)
-            .appendingPathComponent(
-                "Library/Containers/io.playcover.PlayCover.WishHUD/WishHUD",
-                isDirectory: true
-            )
+        let paths = WishHUDPaths(userHomeDirectoryPath: userHomeDirectoryPath)
+        let cacheRoot = paths.cacheRootURL
+        let storeRoot = paths.storeRootURL
         cacheRootURL = cacheRoot
 
         let historyStore = WishHistoryStore(rootURL: storeRoot)
