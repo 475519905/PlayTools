@@ -7,10 +7,9 @@ final class WishHUDCoordinator {
 
     private let supportedBundleID = "com.miHoYo.Yuanshen"
     private let overlay = WishHUDView()
-    private let watcher = WishCacheWatcher()
+    private var hudWindow: WishHUDOverlayWindow?
     private var refreshService: WishRefreshService?
     private var settingsStore: WishHUDSettingsStore?
-    private var cacheRootURL: URL?
     private var observers: [NSObjectProtocol] = []
     private var started = false
     private var isVisible = true
@@ -29,37 +28,46 @@ final class WishHUDCoordinator {
         started = true
 
         let paths = WishHUDPaths(userHomeDirectoryPath: userHomeDirectoryPath)
-        let cacheRoot = paths.cacheRootURL
         let storeRoot = paths.storeRootURL
-        cacheRootURL = cacheRoot
+        let logger = WishDiagnosticLogger(userHomeDirectoryPath: userHomeDirectoryPath)
+        logger.log("coordinator:start")
 
         let historyStore = WishHistoryStore(rootURL: storeRoot)
         let settingsStore = WishHUDSettingsStore(rootURL: storeRoot)
         self.settingsStore = settingsStore
-        let authLocator = ClosureWishAuthLocator {
-            try WishAuthKeyLocator().locate(in: cacheRoot, modifiedAfter: .distantPast)
-        }
+        let authBroker = WishAuthBroker()
         let service = WishRefreshService(
-            authLocator: authLocator,
-            api: WishAPIClient(),
+            authLocator: authBroker,
+            api: DiagnosticWishSyncer(client: WishAPIClient(), logger: logger),
             store: historyStore,
             publish: { state in
+                logger.log("state:\(state.status.diagnosticName)")
                 await MainActor.run {
                     WishHUDCoordinator.shared.render(state)
                 }
             }
         )
         refreshService = service
+        WishWebViewInterceptor.shared.install { auth in
+            logger.log("webview:capture source-fields=\(auth.sourceQueryItems.count)")
+            self.ensureHUDWindow()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                self.ensureHUDWindow()
+            }
+            Task {
+                await authBroker.update(auth)
+                await service.refresh()
+            }
+        }
 
         installObservers()
-        attachToCurrentWindow()
+        ensureHUDWindow()
         Task { [weak self] in
             guard let self else { return }
             let settings = try? await settingsStore.load()
             self.isVisible = settings?.isVisible ?? true
             self.overlay.isHidden = !self.isVisible
             await service.loadPersisted()
-            self.startWatcher()
         }
     }
 
@@ -73,6 +81,7 @@ final class WishHUDCoordinator {
     func toggleVisibility() {
         isVisible.toggle()
         overlay.isHidden = !isVisible
+        hudWindow?.isHidden = !isVisible
         guard let settingsStore else { return }
         let settings = WishHUDSettings(isVisible: isVisible)
         Task {
@@ -93,7 +102,8 @@ final class WishHUDCoordinator {
         ) { [weak self] notification in
             guard let window = notification.object as? UIWindow else { return }
             Task { @MainActor in
-                self?.attach(to: window)
+                guard window !== self?.hudWindow else { return }
+                self?.ensureHUDWindow(preferredScene: window.windowScene)
             }
         })
         observers.append(center.addObserver(
@@ -102,57 +112,54 @@ final class WishHUDCoordinator {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.attachToCurrentWindow()
-                self?.startWatcher()
+                self?.ensureHUDWindow()
             }
         })
-        observers.append(center.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.watcher.stop()
-        })
     }
 
-    private func attachToCurrentWindow() {
-        let windows = UIApplication.shared.connectedScenes
+    private func ensureHUDWindow(preferredScene: UIWindowScene? = nil) {
+        let scene = preferredScene ?? UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-        if let window = windows.first(where: { $0.isKeyWindow }) ?? windows.first {
-            attach(to: window)
-        }
-    }
-
-    private func attach(to window: UIWindow) {
-        guard let rootView = window.rootViewController?.view,
-              String(describing: type(of: window.rootViewController)) != "EditorViewController",
-              overlay.superview !== rootView else {
+            .first(where: { $0.activationState == .foregroundActive })
+        guard let scene else {
             return
         }
+        if let hudWindow, hudWindow.windowScene === scene {
+            hudWindow.windowLevel = .alert + 100
+            hudWindow.isHidden = !isVisible
+            return
+        }
+
+        let window = WishHUDOverlayWindow(windowScene: scene)
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.windowLevel = .alert + 100
+        let controller = UIViewController()
+        controller.view.backgroundColor = .clear
+        window.rootViewController = controller
+
         overlay.removeFromSuperview()
         overlay.translatesAutoresizingMaskIntoConstraints = false
-        rootView.addSubview(overlay)
-        rootView.bringSubviewToFront(overlay)
+        controller.view.addSubview(overlay)
         NSLayoutConstraint.activate([
-            overlay.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
-            overlay.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
-            overlay.topAnchor.constraint(equalTo: rootView.topAnchor),
-            overlay.bottomAnchor.constraint(equalTo: rootView.bottomAnchor)
+            overlay.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: controller.view.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: controller.view.bottomAnchor)
         ])
         overlay.isHidden = !isVisible
+        window.isHidden = !isVisible
+        hudWindow = window
     }
 
-    private func startWatcher() {
-        guard let cacheRootURL else { return }
-        do {
-            try watcher.start(rootURL: cacheRootURL) { [weak self] in
-                Task { @MainActor in
-                    self?.requestRefresh()
-                }
-            }
-        } catch {
-            // Manual refresh remains available; foregrounding retries the watcher.
+}
+
+private final class WishHUDOverlayWindow: UIWindow {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        if hit === rootViewController?.view {
+            return nil
         }
+        return hit
     }
 }

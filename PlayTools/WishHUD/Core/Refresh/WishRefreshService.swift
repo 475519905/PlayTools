@@ -89,7 +89,8 @@ public actor WishRefreshService {
         if error is WishAuthError {
             return .needsWishHistory
         }
-        if let apiError = error as? WishAPIError, apiError == .authentication {
+        if let apiError = error as? WishAPIError,
+           case .authentication = apiError {
             return .needsWishHistory
         }
         if let urlError = error as? URLError {

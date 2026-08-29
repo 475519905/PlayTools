@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		124B42DAA4D587FE37F4F301 /* WishCacheWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1F4799A2150A947C7F2368 /* WishCacheWatcher.swift */; };
 		1A5343F8B372922D25749C1F /* WishAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = E79F47AC8BE1F0C4EAAD22B9 /* WishAuth.swift */; };
 		21E74D26A9A4A406E44577DD /* WishAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0664E2A8C6C0EE2DBFABE84 /* WishAPIModels.swift */; };
 		2847AE48298EFC0F00B0F983 /* PlayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2847AE47298EFC0F00B0F983 /* PlayScreen.swift */; };
@@ -21,8 +20,10 @@
 		6E7663A528D0FEBE00DE4AF9 /* AKPluginLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7663A428D0FEBE00DE4AF9 /* AKPluginLoader.swift */; };
 		6E84A14528D0F94E00BF7495 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA818CBA287ABFD5000BEE9D /* UIKit.framework */; };
 		6E84A15028D0F97500BF7495 /* AKInterface.bundle in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 6E84A14C28D0F96D00BF7495 /* AKInterface.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		79484814BBCEF6E5B8E00A3C /* WishDiagnosticLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8557478AAEE9EECA7C699A67 /* WishDiagnosticLogger.swift */; };
 		84AA4696931A18372F635193 /* WishHistoryMerger.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BC4705966C67F23778B1F5 /* WishHistoryMerger.swift */; };
 		8F7B4EDCA86B817E855D75F6 /* WishHUDState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9E4177932878D587F39F87 /* WishHUDState.swift */; };
+		938148CEA53BAD9AC9AE6CF5 /* WishWebViewInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B2D4A24BE9887B8A606878A /* WishWebViewInterceptor.swift */; };
 		951D8275299D097C00D35B20 /* Playtools.strings in Resources */ = {isa = PBXBuildFile; fileRef = 951D8277299D097C00D35B20 /* Playtools.strings */; };
 		954389C22B38922400B063BB /* MouseArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954389C12B38922400B063BB /* MouseArea.swift */; };
 		954389C42B38968C00B063BB /* Joystick.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954389C32B38968C00B063BB /* Joystick.swift */; };
@@ -103,6 +104,7 @@
 		D04B12CA2EF6F3DD008FEC14 /* MediaVolume.m in Sources */ = {isa = PBXBuildFile; fileRef = D04B12C92EF6F3DD008FEC14 /* MediaVolume.m */; };
 		D605486F8EB7EAFCE362E5E9 /* WishCounterResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B24CBCAF2B66AF6E23C556 /* WishCounterResult.swift */; };
 		DC034E65B62318280EF697D3 /* WishHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 438C42FD84A8C3B281845FFC /* WishHistoryStore.swift */; };
+		E743459689FED6FA46968D72 /* WishAuthBroker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B14B5FB92B707D468DC281 /* WishAuthBroker.swift */; };
 		EC7245D88B37864AE6FC08BF /* WishAuthKeyLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429483392CEE3A5654512BE /* WishAuthKeyLocator.swift */; };
 		EEB248592B81D074000C230A /* PlayedAppleDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB248582B81D074000C230A /* PlayedAppleDB.swift */; };
 		F5054968B7EAF1C610C8B1EB /* WishHUDSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14C464DBCF2FA1CBC8BC526 /* WishHUDSettingsStore.swift */; };
@@ -124,10 +126,10 @@
 
 /* Begin PBXFileReference section */
 		07154617AA70D426CA7C4814 /* WishHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishHUDView.swift; path = PlayTools/WishHUD/Feature/WishHUDView.swift; sourceTree = SOURCE_ROOT; };
-		0D1F4799A2150A947C7F2368 /* WishCacheWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishCacheWatcher.swift; path = PlayTools/WishHUD/Feature/WishCacheWatcher.swift; sourceTree = SOURCE_ROOT; };
 		1429483392CEE3A5654512BE /* WishAuthKeyLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishAuthKeyLocator.swift; path = PlayTools/WishHUD/Core/Auth/WishAuthKeyLocator.swift; sourceTree = SOURCE_ROOT; };
 		19514D399C4D183ACB98CCEA /* WishCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishCounter.swift; path = PlayTools/WishHUD/Core/Counting/WishCounter.swift; sourceTree = SOURCE_ROOT; };
 		2847AE47298EFC0F00B0F983 /* PlayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayScreen.swift; sourceTree = "<group>"; };
+		2B2D4A24BE9887B8A606878A /* WishWebViewInterceptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishWebViewInterceptor.swift; path = PlayTools/WishHUD/Feature/WishWebViewInterceptor.swift; sourceTree = SOURCE_ROOT; };
 		2DD64B0CBC29D554CE564D2C /* WishHUDPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishHUDPresentation.swift; path = PlayTools/WishHUD/Core/Presentation/WishHUDPresentation.swift; sourceTree = SOURCE_ROOT; };
 		2F9E4177932878D587F39F87 /* WishHUDState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishHUDState.swift; path = PlayTools/WishHUD/Core/Refresh/WishHUDState.swift; sourceTree = SOURCE_ROOT; };
 		32BB4498B1F794F0D314FC36 /* WishRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishRecord.swift; path = PlayTools/WishHUD/Core/Models/WishRecord.swift; sourceTree = SOURCE_ROOT; };
@@ -140,7 +142,9 @@
 		6E7663A428D0FEBE00DE4AF9 /* AKPluginLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AKPluginLoader.swift; sourceTree = "<group>"; };
 		6E84A14C28D0F96D00BF7495 /* AKInterface.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AKInterface.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 		83B54559A8AA2795D586FA38 /* WishArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishArchive.swift; path = PlayTools/WishHUD/Core/Models/WishArchive.swift; sourceTree = SOURCE_ROOT; };
+		8557478AAEE9EECA7C699A67 /* WishDiagnosticLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishDiagnosticLogger.swift; path = PlayTools/WishHUD/Feature/WishDiagnosticLogger.swift; sourceTree = SOURCE_ROOT; };
 		8F5C43928B6A315474B738E6 /* PrintableASCII.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PrintableASCII.swift; path = PlayTools/WishHUD/Core/Auth/PrintableASCII.swift; sourceTree = SOURCE_ROOT; };
+		90B14B5FB92B707D468DC281 /* WishAuthBroker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WishAuthBroker.swift; path = PlayTools/WishHUD/Core/Auth/WishAuthBroker.swift; sourceTree = SOURCE_ROOT; };
 		951D8276299D097C00D35B20 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Playtools.strings; sourceTree = "<group>"; };
 		951D8278299D098000D35B20 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Playtools.strings"; sourceTree = "<group>"; };
 		954389C12B38922400B063BB /* MouseArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MouseArea.swift; sourceTree = "<group>"; };
@@ -230,13 +234,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		6E84A14928D0F96D00BF7495 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AA7196D5287A447700623C15 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -268,10 +265,12 @@
 				37B6403B86B5FFBB9A1A9631 /* WishRefreshService.swift */,
 				F14C464DBCF2FA1CBC8BC526 /* WishHUDSettingsStore.swift */,
 				438C42FD84A8C3B281845FFC /* WishHistoryStore.swift */,
-				0D1F4799A2150A947C7F2368 /* WishCacheWatcher.swift */,
 				B13F4A0383570AF2E3F97379 /* WishHUDCoordinator.swift */,
 				07154617AA70D426CA7C4814 /* WishHUDView.swift */,
 				CACA44E6958441570771DB81 /* WishHUDPaths.swift */,
+				8557478AAEE9EECA7C699A67 /* WishDiagnosticLogger.swift */,
+				90B14B5FB92B707D468DC281 /* WishAuthBroker.swift */,
+				2B2D4A24BE9887B8A606878A /* WishWebViewInterceptor.swift */,
 			);
 			name = WishHUD;
 			path = WishHUD;
@@ -651,7 +650,6 @@
 			buildConfigurationList = 6E84A14D28D0F96D00BF7495 /* Build configuration list for PBXNativeTarget "AKInterface" */;
 			buildPhases = (
 				6E84A14828D0F96D00BF7495 /* Sources */,
-				6E84A14928D0F96D00BF7495 /* Frameworks */,
 				6E84A14A28D0F96D00BF7495 /* Resources */,
 			);
 			buildRules = (
@@ -860,10 +858,12 @@
 				6E0747D29DCFC90C48ADC891 /* WishRefreshService.swift in Sources */,
 				F5054968B7EAF1C610C8B1EB /* WishHUDSettingsStore.swift in Sources */,
 				DC034E65B62318280EF697D3 /* WishHistoryStore.swift in Sources */,
-				124B42DAA4D587FE37F4F301 /* WishCacheWatcher.swift in Sources */,
 				566E4B78B65E79D8BAD071B8 /* WishHUDCoordinator.swift in Sources */,
 				CBFD4DA7BBCE5BD1D1720ACB /* WishHUDView.swift in Sources */,
 				33F34418B688B2F9F27DC28A /* WishHUDPaths.swift in Sources */,
+				79484814BBCEF6E5B8E00A3C /* WishDiagnosticLogger.swift in Sources */,
+				E743459689FED6FA46968D72 /* WishAuthBroker.swift in Sources */,
+				938148CEA53BAD9AC9AE6CF5 /* WishWebViewInterceptor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

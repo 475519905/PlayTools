@@ -42,7 +42,7 @@ public struct WishSyncBatch: Equatable, Sendable {
 
 public enum WishAPIError: Error, Equatable, LocalizedError {
     case invalidResponse
-    case authentication
+    case authentication(retcode: Int)
     case rateLimited
     case server(Int)
 
@@ -50,8 +50,8 @@ public enum WishAPIError: Error, Equatable, LocalizedError {
         switch self {
         case .invalidResponse:
             return "The wish-history service returned an invalid response"
-        case .authentication:
-            return "Wish-history authentication expired"
+        case let .authentication(retcode):
+            return "Wish-history authentication failed with code \(retcode)"
         case .rateLimited:
             return "The wish-history service rate limited the request"
         case let .server(status):

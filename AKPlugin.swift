@@ -7,6 +7,7 @@
 
 import AppKit
 import CoreGraphics
+import Darwin
 import Foundation
 
 // Add a lightweight struct so we can decode only the flag we care about
@@ -19,6 +20,10 @@ private struct AKAppSettingsData: Codable {
 }
 
 private func akCurrentUserHomeDirectoryPath() -> String {
+    if let entry = getpwuid(getuid()),
+       let home = entry.pointee.pw_dir {
+        return String(cString: home)
+    }
     let userName = NSUserName()
     if let homeDirectory = NSHomeDirectoryForUser(userName) {
         return homeDirectory

@@ -63,7 +63,7 @@ public actor WishAPIClient {
             let request = try makeRequest(type: type, auth: auth, endID: endID, page: page)
             let envelope = try await loadEnvelope(request)
             guard envelope.retcode == 0 else {
-                throw WishAPIError.authentication
+                throw WishAPIError.authentication(retcode: envelope.retcode)
             }
             guard let responsePage = envelope.data else {
                 throw WishAPIError.invalidResponse
@@ -118,9 +118,17 @@ public actor WishAPIClient {
         query["page"] = String(page)
         query["size"] = "20"
         query["end_id"] = endID
-        components.queryItems = query.keys.sorted().map { key in
-            URLQueryItem(name: key, value: query[key])
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.remove(charactersIn: "&+=?/%#")
+        let encodedPairs = try query.keys.sorted().map { key -> String in
+            guard let value = query[key],
+                  let encodedKey = key.addingPercentEncoding(withAllowedCharacters: allowed),
+                  let encodedValue = value.addingPercentEncoding(withAllowedCharacters: allowed) else {
+                throw WishAPIError.invalidResponse
+            }
+            return "\(encodedKey)=\(encodedValue)"
         }
+        components.percentEncodedQuery = encodedPairs.joined(separator: "&")
         guard let url = components.url,
               url.scheme == "https",
               url.host == "public-operation-hk4e.mihoyo.com" else {

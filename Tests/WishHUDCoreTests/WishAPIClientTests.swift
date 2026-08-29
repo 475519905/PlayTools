@@ -3,6 +3,25 @@ import XCTest
 @testable import WishHUDCore
 
 final class WishAPIClientTests: XCTestCase {
+    func testPercentEncodesAuthKeyPlusSlashAndEqualsCharacters() async throws {
+        let session = RecordingHTTPSession(responses: fixtureResponses())
+        let client = WishAPIClient(session: session, pageDelayNanoseconds: 0)
+        let auth = WishAuth(
+            authKey: "a+b/c=",
+            region: "cn_gf01",
+            language: "zh-cn"
+        )
+
+        _ = try await client.fetch(auth: auth, existingIDs: [])
+
+        let url = try XCTUnwrap(session.recordedRequests().first?.url)
+        let query = try XCTUnwrap(
+            URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedQuery
+        )
+        XCTAssertTrue(query.contains("authkey=a%2Bb%2Fc%3D"))
+        XCTAssertFalse(query.contains("authkey=a+b/c="))
+    }
+
     func testUsesCurrentChinesePublicOperationEndpoint() async throws {
         let session = RecordingHTTPSession(responses: fixtureResponses())
         let client = WishAPIClient(session: session, pageDelayNanoseconds: 0)
@@ -84,7 +103,7 @@ final class WishAPIClientTests: XCTestCase {
             XCTFail("Expected authentication failure")
         } catch {
             XCTAssertFalse(error.localizedDescription.contains("secret-value"))
-            XCTAssertEqual(error as? WishAPIError, .authentication)
+            XCTAssertEqual(error as? WishAPIError, .authentication(retcode: -101))
         }
     }
 }
