@@ -53,26 +53,27 @@ public actor WishAPIClient {
     ) async throws -> [WishRecord] {
         var records: [WishRecord] = []
         var endID = "0"
+        var page = 1
         var seenEndIDs: Set<String> = []
 
         while true {
             guard seenEndIDs.insert(endID).inserted else {
                 throw WishAPIError.invalidResponse
             }
-            let request = try makeRequest(type: type, auth: auth, endID: endID)
+            let request = try makeRequest(type: type, auth: auth, endID: endID, page: page)
             let envelope = try await loadEnvelope(request)
             guard envelope.retcode == 0 else {
                 throw WishAPIError.authentication
             }
-            guard let page = envelope.data else {
+            guard let responsePage = envelope.data else {
                 throw WishAPIError.invalidResponse
             }
-            if page.list.isEmpty {
+            if responsePage.list.isEmpty {
                 break
             }
 
             var reachedExistingRecord = false
-            for item in page.list {
+            for item in responsePage.list {
                 if existingIDs.contains(item.id) {
                     reachedExistingRecord = true
                     break
@@ -83,10 +84,11 @@ public actor WishAPIClient {
                 break
             }
 
-            guard let nextEndID = page.list.last?.id, !nextEndID.isEmpty else {
+            guard let nextEndID = responsePage.list.last?.id, !nextEndID.isEmpty else {
                 throw WishAPIError.invalidResponse
             }
             endID = nextEndID
+            page += 1
             if pageDelayNanoseconds > 0 {
                 try await Task.sleep(nanoseconds: pageDelayNanoseconds)
             }
@@ -94,29 +96,51 @@ public actor WishAPIClient {
         return records
     }
 
-    private func makeRequest(type: String, auth: WishAuth, endID: String) throws -> URLRequest {
+    private func makeRequest(
+        type: String,
+        auth: WishAuth,
+        endID: String,
+        page: Int
+    ) throws -> URLRequest {
         guard var components = URLComponents(url: WishAuth.endpoint, resolvingAgainstBaseURL: false) else {
             throw WishAPIError.invalidResponse
         }
-        components.queryItems = [
-            URLQueryItem(name: "authkey_ver", value: "1"),
-            URLQueryItem(name: "sign_type", value: "2"),
-            URLQueryItem(name: "auth_appid", value: "webview_gacha"),
-            URLQueryItem(name: "init_type", value: type),
-            URLQueryItem(name: "gacha_type", value: type),
-            URLQueryItem(name: "lang", value: auth.language),
-            URLQueryItem(name: "region", value: auth.region),
-            URLQueryItem(name: "game_biz", value: "hk4e_cn"),
-            URLQueryItem(name: "authkey", value: auth.authKey),
-            URLQueryItem(name: "size", value: "20"),
-            URLQueryItem(name: "end_id", value: endID)
-        ]
+        var query = auth.sourceQueryItems
+        query["authkey_ver"] = "1"
+        query["sign_type"] = "2"
+        query["auth_appid"] = "webview_gacha"
+        query["init_type"] = type
+        query["gacha_type"] = type
+        query["lang"] = auth.language
+        query["region"] = auth.region
+        query["game_biz"] = "hk4e_cn"
+        query["authkey"] = auth.authKey
+        query["page"] = String(page)
+        query["size"] = "20"
+        query["end_id"] = endID
+        components.queryItems = query.keys.sorted().map { key in
+            URLQueryItem(name: key, value: query[key])
+        }
         guard let url = components.url,
               url.scheme == "https",
               url.host == "public-operation-hk4e.mihoyo.com" else {
             throw WishAPIError.invalidResponse
         }
-        return URLRequest(url: url)
+        var request = URLRequest(url: url)
+        request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
+        request.setValue("https://webstatic.mihoyo.com", forHTTPHeaderField: "Origin")
+        request.setValue("https://webstatic.mihoyo.com/", forHTTPHeaderField: "Referer")
+        request.setValue("zh-CN,zh-Hans;q=0.9", forHTTPHeaderField: "Accept-Language")
+        request.setValue("same-site", forHTTPHeaderField: "Sec-Fetch-Site")
+        request.setValue("cors", forHTTPHeaderField: "Sec-Fetch-Mode")
+        request.setValue("empty", forHTTPHeaderField: "Sec-Fetch-Dest")
+        request.setValue(
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) " +
+                "AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 " +
+                "miHoYo/hk4e/\(auth.region)/\(auth.language)/7.0.0",
+            forHTTPHeaderField: "User-Agent"
+        )
+        return request
     }
 
     private func loadEnvelope(_ request: URLRequest) async throws -> WishAPIEnvelope {

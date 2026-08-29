@@ -78,10 +78,18 @@ public struct WishAuthKeyLocator: Sendable {
             throw WishAuthError.invalidCandidate
         }
 
+        let allowedSourceKeys: Set<String> = [
+            "win_mode", "no_joypad_close", "authkey_ver", "sign_type",
+            "auth_appid", "gacha_id", "timestamp", "lang", "device_type",
+            "game_version", "plat_type", "region", "game_biz"
+        ]
+        let sourceQueryItems = values.filter { allowedSourceKeys.contains($0.key) }
+
         return WishAuth(
             authKey: authKey,
             region: region,
-            language: values["lang"].flatMap { $0.isEmpty ? nil : $0 } ?? "zh-cn"
+            language: values["lang"].flatMap { $0.isEmpty ? nil : $0 } ?? "zh-cn",
+            sourceQueryItems: sourceQueryItems
         )
     }
 }

@@ -30,7 +30,19 @@ extension WishRecord {
 }
 
 func fixtureAuth() -> WishAuth {
-    WishAuth(authKey: "secret-value", region: "cn_gf01", language: "zh-cn")
+    WishAuth(
+        authKey: "secret-value",
+        region: "cn_gf01",
+        language: "zh-cn",
+        sourceQueryItems: [
+            "gacha_id": "test-gacha-id",
+            "timestamp": "1786492325",
+            "device_type": "mobile",
+            "game_version": "CNRELiOS7.0.0_TEST",
+            "plat_type": "ios",
+            "win_mode": "fullscreen"
+        ]
+    )
 }
 
 enum StubHTTPResponse: @unchecked Sendable {

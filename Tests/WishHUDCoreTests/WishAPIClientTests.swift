@@ -12,6 +12,18 @@ final class WishAPIClientTests: XCTestCase {
         let firstURL = try XCTUnwrap(session.recordedRequests().first?.url)
         XCTAssertEqual(firstURL.host, "public-operation-hk4e.mihoyo.com")
         XCTAssertEqual(firstURL.path, "/gacha_info/api/getGachaLog")
+        let firstRequest = try XCTUnwrap(session.recordedRequests().first)
+        let query = Dictionary(
+            URLComponents(url: firstURL, resolvingAgainstBaseURL: false)?.queryItems?
+                .map { ($0.name, $0.value ?? "") } ?? [],
+            uniquingKeysWith: { _, newest in newest }
+        )
+        XCTAssertEqual(query["gacha_id"], "test-gacha-id")
+        XCTAssertEqual(query["game_version"], "CNRELiOS7.0.0_TEST")
+        XCTAssertEqual(query["page"], "1")
+        XCTAssertEqual(firstRequest.value(forHTTPHeaderField: "Origin"), "https://webstatic.mihoyo.com")
+        XCTAssertEqual(firstRequest.value(forHTTPHeaderField: "Referer"), "https://webstatic.mihoyo.com/")
+        XCTAssertTrue(firstRequest.value(forHTTPHeaderField: "User-Agent")?.contains("miHoYo/hk4e") == true)
     }
 
     func testFetchesCharacterAndWeaponPoolsAndAdvancesEndID() async throws {
@@ -25,6 +37,12 @@ final class WishAPIClientTests: XCTestCase {
             URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
                 .queryItems?.contains(URLQueryItem(name: "end_id", value: "900")) == true
         })
+        let secondCharacterRequest = session.recordedRequests()[1]
+        let secondQuery = URLComponents(
+            url: secondCharacterRequest.url!,
+            resolvingAgainstBaseURL: false
+        )?.queryItems
+        XCTAssertTrue(secondQuery?.contains(URLQueryItem(name: "page", value: "2")) == true)
     }
 
     func testStopsPoolWhenStoredRecordIsEncountered() async throws {

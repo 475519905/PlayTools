@@ -8,11 +8,18 @@ public struct WishAuth: Equatable, Sendable, CustomStringConvertible {
     public let authKey: String
     public let region: String
     public let language: String
+    public let sourceQueryItems: [String: String]
 
-    public init(authKey: String, region: String, language: String) {
+    public init(
+        authKey: String,
+        region: String,
+        language: String,
+        sourceQueryItems: [String: String] = [:]
+    ) {
         self.authKey = authKey
         self.region = region
         self.language = language
+        self.sourceQueryItems = sourceQueryItems
     }
 
     public var description: String {
