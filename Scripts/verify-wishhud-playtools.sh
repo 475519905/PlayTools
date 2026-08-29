@@ -10,7 +10,7 @@ test -x "$FRAMEWORK_BINARY"
 test -x "$PLUGIN_BINARY"
 grep -a -q 'WishHUDCoordinator' "$FRAMEWORK_BINARY"
 grep -a -q 'com.miHoYo.Yuanshen' "$FRAMEWORK_BINARY"
-grep -a -q 'hk4e-api.mihoyo.com' "$FRAMEWORK_BINARY"
+grep -a -q 'public-operation-hk4e.mihoyo.com' "$FRAMEWORK_BINARY"
 grep -a -q 'userHomeDirectoryPath' "$PLUGIN_BINARY"
 plutil -lint "$XCFRAMEWORK/ios-arm64/PlayTools.framework/Info.plist" >/dev/null
 plutil -lint \

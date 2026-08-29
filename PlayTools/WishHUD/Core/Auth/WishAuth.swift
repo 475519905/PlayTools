@@ -2,7 +2,7 @@ import Foundation
 
 public struct WishAuth: Equatable, Sendable, CustomStringConvertible {
     public static let endpoint = URL(
-        string: "https://hk4e-api.mihoyo.com/event/gacha_info/api/getGachaLog"
+        string: "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog"
     )!
 
     public let authKey: String

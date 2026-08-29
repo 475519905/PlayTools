@@ -3,6 +3,17 @@ import XCTest
 @testable import WishHUDCore
 
 final class WishAPIClientTests: XCTestCase {
+    func testUsesCurrentChinesePublicOperationEndpoint() async throws {
+        let session = RecordingHTTPSession(responses: fixtureResponses())
+        let client = WishAPIClient(session: session, pageDelayNanoseconds: 0)
+
+        _ = try await client.fetch(auth: fixtureAuth(), existingIDs: [])
+
+        let firstURL = try XCTUnwrap(session.recordedRequests().first?.url)
+        XCTAssertEqual(firstURL.host, "public-operation-hk4e.mihoyo.com")
+        XCTAssertEqual(firstURL.path, "/gacha_info/api/getGachaLog")
+    }
+
     func testFetchesCharacterAndWeaponPoolsAndAdvancesEndID() async throws {
         let session = RecordingHTTPSession(responses: fixtureResponses())
         let client = WishAPIClient(session: session, pageDelayNanoseconds: 0)

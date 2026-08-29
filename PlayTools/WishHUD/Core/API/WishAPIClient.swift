@@ -113,7 +113,7 @@ public actor WishAPIClient {
         ]
         guard let url = components.url,
               url.scheme == "https",
-              url.host == "hk4e-api.mihoyo.com" else {
+              url.host == "public-operation-hk4e.mihoyo.com" else {
             throw WishAPIError.invalidResponse
         }
         return URLRequest(url: url)
