@@ -3,6 +3,15 @@ import XCTest
 @testable import WishHUDCore
 
 final class WishAuthKeyLocatorTests: XCTestCase {
+    func testDistantPastScanKeepsCandidatesWhenSandboxHidesMetadata() {
+        XCTAssertTrue(WishAuthKeyLocator.shouldIncludeCandidate(
+            path: "/tmp/NetworkCache/Version 17/Records/hash/record",
+            isRegularFile: nil,
+            modificationDate: nil,
+            modifiedAfter: .distantPast
+        ))
+    }
+
     func testExtractsChineseWishAuthFromBinaryCache() throws {
         let url = "https://webstatic.mihoyo.com/hk4e/event/e20190909gacha-v3/index.html" +
             "?authkey_ver=1&sign_type=2&auth_appid=webview_gacha" +

@@ -15,17 +15,19 @@ public struct WishAuthKeyLocator: Sendable {
 
         var candidates: [(url: URL, date: Date)] = []
         for case let url as URL in enumerator {
-            guard url.path.contains("/Records/") else { continue }
             let values = try? url.resourceValues(forKeys: Set(keys))
-            guard values?.isRegularFile == true,
-                  let date = values?.contentModificationDate,
-                  date > modifiedAfter else {
+            guard Self.shouldIncludeCandidate(
+                path: url.path,
+                isRegularFile: values?.isRegularFile,
+                modificationDate: values?.contentModificationDate,
+                modifiedAfter: modifiedAfter
+            ) else {
                 continue
             }
-            candidates.append((url, date))
+            candidates.append((url, values?.contentModificationDate ?? .distantPast))
         }
 
-        for candidate in candidates.sorted(by: { $0.date > $1.date }).prefix(200) {
+        for candidate in candidates.sorted(by: { $0.date > $1.date }).prefix(500) {
             guard let data = try? Data(contentsOf: candidate.url, options: .mappedIfSafe) else {
                 continue
             }
@@ -34,6 +36,24 @@ public struct WishAuthKeyLocator: Sendable {
             }
         }
         throw WishAuthError.notFound
+    }
+
+    static func shouldIncludeCandidate(
+        path: String,
+        isRegularFile: Bool?,
+        modificationDate: Date?,
+        modifiedAfter: Date
+    ) -> Bool {
+        guard path.contains("/Records/"), isRegularFile != false else {
+            return false
+        }
+        if modifiedAfter == .distantPast {
+            return true
+        }
+        guard let modificationDate else {
+            return false
+        }
+        return modificationDate > modifiedAfter
     }
 
     public static func extract(from data: Data) throws -> WishAuth {
